@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using these certificates."
+title: "A Rational 128-Gon Near Reinhardt's Perimeter Bound"
+type: software
+authors:
+  - family-names: Petkov
+    given-names: Samuil
+url: "https://hexagonmath.org/2612.02975v1"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Petkov
+      given-names: Samuil
+  title: "A Rational 128-Gon Near Reinhardt's Perimeter Bound"
+  journal: Hexagon
+  year: 2026
+  month: 12
+  number: "2612.02975v1"
+  url: "https://hexagonmath.org/2612.02975v1"

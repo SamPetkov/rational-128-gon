@@ -1,0 +1,315 @@
+\documentclass[11pt,a4paper,twoside,onecolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[width=150mm,height=236mm,centering,headheight=15pt,headsep=17pt,footskip=30pt]{geometry}
+\usepackage[scaled=1.055]{cochineal}
+\usepackage{amsmath}
+\usepackage[cochineal,scaled=1.045]{newtxmath}
+\usepackage[expansion=false]{microtype}
+\usepackage{graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{tikz}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=sc,labelsep=period,margin=1em]{caption}
+\definecolor{ink}{HTML}{183C58}
+\definecolor{copper}{HTML}{A3441D}
+\usepackage[colorlinks=true,pdfencoding=auto]{hyperref}
+\hypersetup{pdfauthor={Samuil Petkov},pdftitle={A Rational 128-Gon Near Reinhardt's Perimeter Bound}}
+\linespread{1.075}
+\setlength{\parindent}{1.35em}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\bibsep}{3.5pt plus 1pt}
+\renewcommand{\bibfont}{\small}
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.72}
+\renewcommand{\textfraction}{.12}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[CE]{\small\scshape Samuil Petkov}
+\fancyhead[CO]{\small\scshape A rational 128-gon}
+\renewcommand{\headrulewidth}{0pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}
+  {-2.7ex \@plus -.6ex \@minus -.3ex}{1.25ex \@plus .25ex}
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}
+  {-2ex \@plus -.5ex \@minus -.3ex}{.85ex \@plus .2ex}
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname.\enspace}
+\renewcommand\maketitle{%
+  \thispagestyle{plain}%
+  \begingroup\centering
+  {\fontsize{19}{23}\selectfont\bfseries\@title\par}
+  \vspace{12pt}%
+  {\large\scshape\@author\par}
+  \vspace{4pt}%
+  {\small Department of Physics, \'Ecole normale sup\'erieure, Universit\'e PSL, Paris, France\par}
+  
+  {\small\@date\par}
+  \endgroup\vspace{12pt}}
+\makeatother
+\renewenvironment{abstract}
+  {\begin{list}{}{\leftmargin=1.6em\rightmargin=1.6em\topsep=2pt}
+   \item\relax\small\noindent\textsc{Abstract.}\enspace\ignorespaces}
+  {\end{list}\vspace{6pt}}
+
+\newcommand{\ii}{\mathrm i}
+\newcommand{\lead}[1]{\section*{#1}\ignorespaces}
+\definecolor{CrossRef}{HTML}{174CA0}
+\definecolor{CitationGreen}{HTML}{006955}
+\definecolor{ExternalLink}{HTML}{802F3E}
+\definecolor{ProofLink}{HTML}{693A90}
+\hypersetup{colorlinks=true,linkcolor=CrossRef,citecolor=CitationGreen,urlcolor=ExternalLink,filecolor=ProofLink,pdfborder={0 0 0}}
+\providecommand{\proofhref}[2]{\href{#1}{\textcolor{ProofLink}{#2}}}
+\begin{document}
+\title{A Rational 128-Gon Near Reinhardt's Perimeter Bound}
+\author{Samuil Petkov}
+\date{16 December 2026}
+\maketitle
+\begin{abstract}
+How close can a convex polygon with 128 vertices and diameter at most one come to the perimeter bound $256\sin(\pi/256)$? We give rational coordinates for a reflection-symmetric example of diameter strictly less than one. Its perimeter falls short of the bound by less than $3.942892261996575\times10^{-44}$. This reduces the deficit reported by Mulansky and Potschka by a factor of about 129. We find the vertices by adjusting the angles of a nearly regular $256$-gon. The Lean~4 proof assistant checks the resulting integer data independently of this search. The exact maximum for 128 vertices remains open.
+\end{abstract}
+
+\lead{The perimeter problem}A polygon is called small if its diameter, the greatest distance between two of its points, is at most one. Among the extremal questions for small polygons \cite{survey}, one asks how long their boundary can be. For a convex polygon with $n$ vertices and perimeter $L$, Reinhardt's inequality \cite{Rein,Datta} gives
+\begin{equation}
+ L\le U_n=2n\sin\frac{\pi}{2n}.
+\end{equation}
+Call $U_n-L$ the deficit. When $n$ has an odd divisor greater than one, the deficit can vanish \cite{dollar}. There can then be many maximizers, with quite different symmetries \cite{sporadic,most}.
+
+For powers of two the deficit is positive. Audet, Hansen and Messine solved the octagon problem \cite{Oct}. For larger powers of two, explicit symmetric constructions give lower bounds on the maximum perimeter \cite{Moss,Bing,Bing2,Lian}. At $n=128$, the corrected Table~3 of Mulansky and Potschka \cite{MP,MPcorr} gives a deficit of about $5.089\times10^{-42}$. Guo and Luo \cite{GL} give computer-assisted optimality and uniqueness proofs for $n=16,32,64$.
+
+\lead{Theorem}There is a convex $128$-gon with vertices in $10^{-76}\mathbb Z^2$, symmetric about the horizontal axis, of diameter strictly less than one and perimeter $L$ satisfying
+\begin{equation}
+ 256\sin(\pi/256)-L < 3.942892261996575\times10^{-44}.
+ \label{eq:claim}
+\end{equation}
+The factor of 129 uses the rounded deficit in Table~3 \cite{MP,MPcorr}. The proof uses only the integers in the Appendix.
+
+\lead{Finding the vertices}The difference body $Z=P-P$ of a polygon $P$ consists of all vectors $x-y$ with $x,y\in P$. Smallness says precisely that $Z$ is in the closed unit disk. Its boundary edges come from those of $P$ and their negatives, merged in angular order with parallel edges of like orientation added \cite{Sch,MP}. For example, when no two edges of $P$ are parallel, $Z$ has twice as many edges as $P$. The perimeter doubles as well, as one can also see by integrating the widths of $P$ and $Z$ over directions \cite{Cauchy}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1.38cm,y=1.38cm,font=\small]
+\draw[gray!65,densely dashed] (0,0) circle(1);
+\draw[gray!85,thin] (-1.13,0)--(1.13,0);
+\draw[gray!80] (0:1) \foreach \k in {1,...,12}{--(30*\k:1)};
+\foreach \k in {0,3,4,7,8,11}
+  \draw[ink,very thick,->,>=stealth] (30*\k:1)--(30*\k+30:1);
+\node at (0,0.28) {$Z$};
+\node[right] at (1,0) {$z_0$};
+\draw[->,>=stealth] (1.55,0)--(2.15,0);
+\begin{scope}[shift={(3.25,0)},scale=1.65]
+\draw[gray!85,thin] (-0.62,0)--(0.62,0);
+\coordinate (P0) at (0.5,0);
+\coordinate (P1) at (0.3660254,0.5);
+\coordinate (P2) at (-0.1339746,0.3660254);
+\coordinate (P3) at (-0.5,0);
+\coordinate (P4) at (-0.1339746,-0.3660254);
+\coordinate (P5) at (0.3660254,-0.5);
+\coordinate (P6) at (P0);
+\foreach \j [evaluate=\j as \l using int(\j+1)] in {0,...,5}
+ \draw[ink,very thick,->,>=stealth] (P\j)--(P\l);
+\node at (0,0.16) {$P$};
+\end{scope}
+\end{tikzpicture}
+\caption{\label{fig}The edge selection for six vertices. Take one arrow
+from each opposite pair of edges of a regular dodecagon. With
+$c=(+,-,-,+,+,-)$ the arrows close after translation.
+The hexagon is enlarged for clarity. For 128 vertices we must also
+adjust the angles to obtain closure.}
+\end{figure}
+
+This suggests starting from a nearly regular $256$-gon in the unit disk. Set $n=128$ and $a=\pi/n$. Identify the plane with the complex numbers and choose a half-list of vertices
+\[
+ z_j=\exp(\ii(ja+\psi_j)),\qquad 0\le j\le n ,
+\]
+where $\psi_j$ is an angular correction and $\psi_0=\psi_n=0$. Central symmetry supplies the opposite half. For each $0\le j<n$, a sign $c_j$ selects the vector $c_j(z_{j+1}-z_j)$ from its opposite pair. To form a polygon these vectors must sum to zero (Fig.~\ref{fig}).
+
+Impose $\psi_{n-j}=-\psi_j$ and $c_{n-1-j}=-c_j$. Each selected vector is paired with the negative of its complex conjugate. The horizontal components cancel. Summing the vertical components leaves the single equation
+\begin{equation}
+ F(\psi)=\sum_{j=1}^{n-1}(c_{j-1}-c_j)\sin(ja+\psi_j)=0.
+\end{equation}
+For regular angles, $F(0)$ equals $4\sin(a/2)$ times
+\[
+  S=\sum_{j=0}^{63}c_j\cos((j+1/2)a).
+\]
+A small $|S|$ means that the selected edges nearly close. We split the signs into two groups and matched sums of opposite sign. This is the meet-in-the-middle method \cite{hs}. To limit storage, we formed each half-sum from two lists of 16-sign sums \cite{SS}. One choice with $|S|\simeq5.8653\times10^{-19}$ is the hexadecimal word
+\[
+ \mathtt{4078567daa90c3ec}.
+\]
+Read from the least significant bit, with bit $j$ equal to one for $c_j=1$ and zero for $c_j=-1$.
+
+\lead{Closing the polygon}We now adjust the angles. Write $d_i=\psi_{i+1}-\psi_i$ for the change in each angular gap. Since $\psi_j=\sum_{i<j}d_i$, the linear term in $F(\psi)-F(0)$ is $\sum_i h_i d_i$, with
+\[
+ h_i=\sum_{j=i+1}^{n-1}(c_{j-1}-c_j)\cos(ja),
+ \qquad \bar h=\frac1n\sum_{i=0}^{n-1}h_i.
+\]
+The increments sum to zero. Subtracting $\bar h$ therefore preserves the linear term. We take $d_i=t(h_i-\bar h)$, the direction giving the largest linear change for a fixed Euclidean norm by Cauchy--Schwarz. Indeed $h_{n-1-i}=h_i$, so these increments preserve the imposed symmetry.
+
+Write $G(t)=F(\psi)$ for these increments, with $\psi_j=\sum_{i<j}d_i$. Starting at $t=0$, we used Newton iteration, replacing $t$ by $t-G(t)/G^\prime(t)$. We obtained $t\simeq-4.46402104722038\times10^{-22}$. From the origin add the selected vectors with $c_j=1$ in increasing $j$, then those with $c_j=-1$ in increasing $j$. For $D=10^{76}$, multiply the resulting positions by $D-4$ and round each coordinate to the nearest integer. The contraction leaves room for rounding. We now discard the numerical approximations and check the rounded list directly.
+
+\lead{Proof of the theorem}Let $P_j=(X_j,Y_j)$ be the integer pairs in the Appendix, extended by $P_{128-j}=(X_j,-Y_j)$ for $1\le j<64$. The vertices are $v_j=P_j/D$. Read indices cyclically. The 128 pairs are distinct. Since $Y_0=Y_{64}=0$, reflection preserves the set.
+
+For vectors $u,v$ let $[u,v]=u_1v_2-u_2v_1$. On each directed edge we test
+\begin{equation}
+ [P_{j+1}-P_j,P_k-P_j]>0\quad(k\ne j,j+1).
+\end{equation}
+All $128\cdot126$ tests pass. Thus every other vertex lies strictly on the left of the edge. Each segment is an exposed edge of the convex hull, so the cyclic list traces its boundary.
+
+Put $Q_{jk}=(X_j-X_k)^2+(Y_j-Y_k)^2$. All $\binom{128}{2}$ off-diagonal pairs satisfy $Q_{jk}<D^2$. The same distance bound holds on the convex hull since the distance between two convex combinations is bounded by the largest distance between their constituent vertices.
+
+It remains to compare two numbers that agree to more than forty decimal places. For each edge take the largest integer whose square is at most $Q_{j,j+1}$. Their sum
+\[
+ N=\sum_{j=0}^{127}\left\lfloor\sqrt{Q_{j,j+1}}\right\rfloor
+\]
+gives $L\ge N/D$. To bound $U_{128}$ from above we bisect the angle $\pi/2$ six times. Put $A=10^{80}$, $b_0=0$ and
+\[
+ b_{i+1}=\left\lfloor\sqrt{A(A+b_i)/2}\right\rfloor,\quad 0\le i<6.
+\]
+The half-angle identity for cosine gives $b_i/A\le\cos(\pi/2^{i+1})$ by induction. Hence
+\[
+ U_{128}^2\le 256^2(A-b_6)/(2A).
+\]
+Define $B=(N+C)/10^6$, where
+\[
+  C=394289226199657417658528934874590 .
+\]
+Integer division gives zero remainder.
+The squared comparison
+\[
+ 256^2(A-b_6)\,10^{140}\le 2AB^2
+\]
+then gives $U_{128}\le B/10^{70}$. Thus $U_{128}-L\le C/D$, which proves Eq.~\eqref{eq:claim}.\hfill$\square$
+
+\lead{Formal verification}We use Lean~4 and its mathematical library Mathlib \cite{lean,mathlib}. The theorem \texttt{SmallPolygon.\allowbreak certified\_vertices} checks the grid, reflection, distinctness, distance and supporting-line inequalities, and the perimeter estimate for the specified list. Lean stores each integer $x$ as $x+D$ and recovers $x/D$ by subtracting one after division. The script \texttt{anc/verify.py} repeats the integer tests directly from the Appendix.
+
+\lead{Acknowledgments}Codex and Gemini 4 Neon assisted with calculations, Lean proofs, drafting and review.
+
+\par\medskip\noindent\textbf{Supplementary material.}\enspace
+The \proofhref{https://github.com/SamPetkov/rational-128-gon}{companion repository on GitHub} contains the integer coordinates, the verification program and the \proofhref{https://github.com/SamPetkov/rational-128-gon/blob/main/lean/Plane.lean}{Lean proof for the polygon}.
+The \href{https://hexagonmath.org/2612.02975v1}{original version on Hexagon} remains available.
+\par\medskip
+\begin{thebibliography}{99}
+\bibitem{survey} C. Audet, P. Hansen, and F. Messine, \href{https://doi.org/10.1007/s10898-006-9065-5}{J. Global Optim. \textbf{38}, 163 (2007)}.
+\bibitem{Rein} K. Reinhardt, \href{https://gdz.sub.uni-goettingen.de/id/PPN37721857X_0031}{Jahresber. Dtsch. Math.-Ver. \textbf{31}, 251 (1922)}.
+\bibitem{Datta} B. Datta, \href{https://doi.org/10.1023/A:1004997002327}{Geom. Dedicata \textbf{64}, 55 (1997)}.
+\bibitem{dollar} M.~J. Mossinghoff, \href{https://doi.org/10.1080/00029890.2006.11920320}{Am. Math. Mon. \textbf{113}, 385 (2006)}.
+\bibitem{sporadic} K.~G. Hare and M.~J. Mossinghoff, \href{https://arxiv.org/abs/1203.4107}{Discrete Comput. Geom. \textbf{49}, 540 (2013)}.
+\bibitem{most} K.~G. Hare and M.~J. Mossinghoff, \href{https://doi.org/10.1007/s10711-018-0326-5}{Geom. Dedicata \textbf{198}, 1 (2019)}.
+\bibitem{Oct} C. Audet, P. Hansen, and F. Messine, \href{https://doi.org/10.1016/j.jcta.2006.04.002}{J. Comb. Theory Ser. A \textbf{114}, 135 (2007)}.
+\bibitem{Moss} M. J. Mossinghoff, \href{https://doi.org/10.1007/s00454-006-1238-y}{Discrete Comput. Geom. \textbf{36}, 363 (2006)}.
+\bibitem{Bing} C. Bingane, \href{https://doi.org/10.1007/s10898-022-01181-9}{J. Glob. Optim. \textbf{84}, 1033 (2022)}.
+\bibitem{Bing2} C. Bingane, \href{https://arxiv.org/abs/2106.11831v2}{arXiv:2106.11831v2} (2023).
+\bibitem{Lian} Y. Lian, J. Wang, F. Xue, and Y. Zhang, \href{https://doi.org/10.1007/s10998-026-00744-7}{Period. Math. Hung. \textbf{93}, 504 (2026)}.
+\bibitem{MP} B. Mulansky and A. Potschka, \href{https://doi.org/10.1007/s10107-025-02244-x}{Math. Program. \textbf{218}, 563 (2026)}.
+\bibitem{MPcorr} B. Mulansky and A. Potschka, \href{https://doi.org/10.1007/s10107-025-02257-6}{Math. Program. \textbf{218}, 593 (2026)}, correction.
+\bibitem{GL} J. Guo and Y. Luo, \href{https://arxiv.org/abs/2608.08001v2}{arXiv:2608.08001v2} (2026).
+\bibitem{Sch} R. Schneider, \href{https://doi.org/10.1017/CBO9781139003858}{\emph{Convex Bodies: The Brunn--Minkowski Theory}}, 2nd ed. (Cambridge University Press, Cambridge, 2014).
+\bibitem{Cauchy} E. Tsukerman and E. Veomett, \href{https://doi.org/10.4169/amer.math.monthly.124.10.922}{Am. Math. Mon. \textbf{124}, 922 (2017)}.
+\bibitem{hs} E. Horowitz and S. Sahni, \href{https://doi.org/10.1145/321812.321823}{J. ACM \textbf{21}, 277 (1974)}.
+\bibitem{SS} R. Schroeppel and A. Shamir, \href{https://doi.org/10.1137/0210033}{SIAM J. Comput. \textbf{10}, 456 (1981)}.
+\bibitem{lean} L. de Moura and S. Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{in \emph{CADE-28} (Springer, 2021), p.~625}.
+\bibitem{mathlib} The mathlib Community, \href{https://doi.org/10.1145/3372885.3373824}{in \emph{Proc. CPP 2020} (ACM, 2020)}.
+\end{thebibliography}
+
+\clearpage
+
+\newcommand{\vertexpair}[3]{\noindent\hbox to \linewidth{\hfil\vbox{\baselineskip=9.6pt\relax \hbox{\makebox[2em][r]{#1}\quad X\quad\makebox[41em][r]{#2}}\hbox{\makebox[2em][r]{}\quad Y\quad\makebox[41em][r]{#3}}}\hfil}\par}
+\begin{center}
+\textbf{Appendix. Integer Coordinates of the 128-Gon}\\[3pt]
+Vertices $0$ through $31$. Divide both entries by $D=10^{76}$. For $1\le j<64$ use $(X_{128-j},Y_{128-j})=(X_j,-Y_j)$.
+\end{center}
+\begingroup\ttfamily\fontsize{8.45}{9.6}\selectfont
+\vertexpair{0}{0}{0}
+\vertexpair{1}{-15049995264821765791635871467671098320537687501628725205934515225587087215}{244968892722494092740652775134484814785759422796650957624693154162078458203}
+\vertexpair{2}{-36107295329755064698910832007881390738719973443271261556917233667443303697}{489494660021425877383511913226635289976007840877782545176056815664747748696}
+\vertexpair{3}{-69137541669045311749304646234012934872703518744344850397259293994591000184}{732692652582881408980573527581070310253328098494038527827248687663555423565}
+\vskip 5pt
+\vertexpair{4}{-108126217427442598525101378010659970128616847523367413656452287326188709749}{975006795632276156024132735723440521626857622270486016631783799549227211519}
+\vertexpair{5}{-153049837284550555002493340448641819212680275945878007665021652817771322008}{1216291128190546570866234548772928986616203108592309672418151626666517027900}
+\vertexpair{6}{-203881340931569601659175898870985191225430819862595386309768865697454875668}{1456400309597961864656485655540978994031700003937672525701278640221026177865}
+\vertexpair{7}{-260590109371415120221899037629981924047872860619634135134709317477188441635}{1695189707061902791857631528253961827687485716575644633948871729336505853479}
+\vskip 5pt
+\vertexpair{8}{-346102772854234027228871047343373131998892830407648094856996060202897061439}{1925241538489583772712257433148306077757218869640040336189847757318578934736}
+\vertexpair{9}{-437235436088755343061932182453550244755789673617163880627546902163345493503}{2153125496790600002242000355366379940145196040101369219071565552190307013556}
+\vertexpair{10}{-555578168485191453664858914271938454728411024029181222638485371202912416121}{2368140050828463885405000167407834692517144857259971954237615638494683342594}
+\vertexpair{11}{-689417697956809815470934846199939649714281865400770679829048515676515240811}{2573866182153514026199415930254093424741056485290867356737668405204429191086}
+\vskip 5pt
+\vertexpair{12}{-833190514666197682451554397649943693105315818535577272005128487797955150151}{2772777312899394453407118702787642985973700105373784215695103098345812882814}
+\vertexpair{13}{-986550257304890694432258598580877440095677205541910447185470609406200431680}{2964394248729580980706952674434280144682862709683917655266626997789494152458}
+\vertexpair{14}{-1149127468820145258428820549046941330115646225837530237313443880374655481869}{3148255367661997346116140103903487513741708179322643152482465281610300515736}
+\vertexpair{15}{-1320530486469339223829146953105688434035575489175504851116895636652136272658}{3323917732156803343954924208605353836572212441651793215705646387081072428677}
+\vskip 5pt
+\vertexpair{16}{-1496192850964145221668252810193411442586612381723094086625699713330983785305}{3495320749805997309354920864765513133001284675791252526932852783252898840379}
+\vertexpair{17}{-1680053969896561587077974875367231005933096060342572077167661180250000383752}{3657897961321251873351345645194323370526763453150220565261950800457489894798}
+\vertexpair{18}{-1867849557797874245766177658256126499445800534147965694544331286150374479201}{3815914029883776005703828357041911949076143369109956885637392071774968514774}
+\vertexpair{19}{-2059466493628060773066555929998010945593161865225263000473571252602905049298}{3969273772522469017684573787894394552263171169727301728260300104909037416090}
+\vskip 5pt
+\vertexpair{20}{-2254789354509995793243037067021648630407758359575789059169516750103855296490}{4117884811062855495657966926649293791141811449673706681425936443267455315269}
+\vertexpair{21}{-2453700485255876220451305752950735077750865218172307515995844065006160925942}{4261657627772243362638799418858876162468577433028950615256584982508331138664}
+\vertexpair{22}{-2662649242194631061142986421998865290593779300491847058053626839495991941774}{4390408075277893329064507026835201661797053202822646960583825783537226455067}
+\vertexpair{23}{-2874694761829007958347446244036284491041034712762926607093256237563801141679}{4513991886362286816563557251149945606534219996528547031097256966171990506629}
+\vskip 5pt
+\vertexpair{24}{-3092548833542918443446274733347715070558729878513112410543800272171200550792}{4627022254833889722859188510013951801565463911354105114569103466405750784122}
+\vertexpair{25}{-3315686627795840677569157303109681177218417793649114849890499697505348593682}{4729226880634762953346566880436426927666565183126895082208844149633710040302}
+\vertexpair{26}{-3549657259240131767770781213279750625381275770614134999834376644598018387954}{4803348432026484930744811246037219306578967803642743922235682580796992072943}
+\vertexpair{27}{-3785376457035771580878581371864328846991001604446990942019789114768584357084}{4871705732658794948251163277328840129062020175504946500285665875632551277203}
+\vskip 5pt
+\vertexpair{28}{-4022702232752116544647431054276883155813546523148947337376454440628179406546}{4934257606649836207426110872552661915886272480007108659859225738307524956989}
+\vertexpair{29}{-4261491630216057471851510229319127783471057397605028409101718221166516326710}{4990966375089681725990037821745404775665205714369291645134164099985269715910}
+\vertexpair{30}{-4506756088261114734083936274462210584491526403873992407247926148608241345414}{4999999999999999999999999999999999999999999999999999999999999999999999999998}
+\vertexpair{31}{-4752168373490237614401722777946997221183876886096565329853933065388453697837}{4996988186962042201157645665591362208916164142885193777859381159585908128595}
+\vskip 5pt
+\endgroup
+\clearpage
+\begin{center}
+\textbf{Appendix. Integer Coordinates of the 128-Gon}\\[3pt]
+Vertices $32$ through $64$. Divide both entries by $D=10^{76}$. For $1\le j<64$ use $(X_{128-j},Y_{128-j})=(X_j,-Y_j)$.
+\end{center}
+\begingroup\ttfamily\fontsize{8.45}{9.6}\selectfont
+\vertexpair{32}{-4997137266212731707147486751391620286952628379660608648243437154653724666365}{4981938191697220435365836188435132127084804340060937117704347231310314859921}
+\vertexpair{33}{-5241663033511663491795440522122929884238023442585942358885356358649692183687}{4960880891632287136458137222913926603292899563796542913906487368606233272110}
+\vertexpair{34}{-5485598382208219456841179606161717259159208561492380369094469106430011202356}{4933828970897418255577310976973282811385501591749397050144585281421298592430}
+\vertexpair{35}{-5728796374769674988443280594237648913492040823438399843163865716486300111617}{4900798724558128008526214637919965454140565918653433057364986589621123486980}
+\vskip 5pt
+\vertexpair{36}{-5971110517819069735491840578289579911884726316363452011459464270003328791904}{4861810048799730721749468619943950734455329915770446671577879654179627492015}
+\vertexpair{37}{-6212394850377340150338895505262945119507681467485361518476662001665339577534}{4816886428942622765270882155506812166130025571286512608233223873448064398569}
+\vertexpair{38}{-6452504031784755444134043054225169450235852418496559352143176342314080846396}{4766054925295603718612761720794364032068779638005008536699856573647531690219}
+\vertexpair{39}{-6684585161718041184463202675434111662121317143732304498800615170970144598424}{4686213771195444830777985697434468344841110985137407260180256903212632165447}
+\vskip 5pt
+\vertexpair{40}{-6914636993145722165323106434600536675037684046560535060859506996685525569136}{4600701107712625923768915706857612994253215577444853183967617266508098027085}
+\vertexpair{41}{-7142520951446738394858022384406134361778447643782966091757982764195969037114}{4509568444478104607933498292865587457538311394143333924694473574667736997666}
+\vertexpair{42}{-7368099767845739386659566599223222913073236049561927710148146671519374883416}{4412870676400543593001100770443727411956702686313224919010628710098672197218}
+\vertexpair{43}{-7588662130088984443914322688544685968300884673270966793710194017516995459492}{4305220757121263480562407752917864345305295673874649080725487090941312013946}
+\vskip 5pt
+\vertexpair{44}{-7803676684126848327082324877659675945040653829650623065388871653406805382130}{4186878024724827369956754271829176672522771505941303504621690069239033063201}
+\vertexpair{45}{-8009402815451898467881751035819903375782526695148450114104382251622049931371}{4053038495253209008147656363764929250105358476262832229254075234924242871450}
+\vertexpair{46}{-8211782399434329227914991194374318548130864627672779369205384902912563668179}{3914190503743593602407619839630551145398584040138105679633880924653098074568}
+\vertexpair{47}{-8391598298334814467830953780443584462231604709730514853641646204739292710539}{3747150079708671900060156206153730920928470862371849634244150678815277455640}
+\vskip 5pt
+\vertexpair{48}{-8558638722369736170178963048924771638384386571633450027220349900185442313770}{3567334180808186660144277590967661346404139333694095372898641828979481071518}
+\vertexpair{49}{-8716654790932260302535890573241729869719409164119383068997065804357137021836}{3379538592906874001451384955761837843699225059407695491647890353092419916178}
+\vertexpair{50}{-8865265829472646780513457420588505675986665042727407579979521144383218701079}{3184215732024938981269802377478093036048672296189829557870439270633221696233}
+\vertexpair{51}{-9004113820982262186254506013175505805122644785591583137072907358971035546273}{2981836148042508221235346485017304790753100091706405309469320667072136006751}
+\vskip 5pt
+\vertexpair{52}{-9132864268487912152683771136260136784032890868528978502419785355575542862682}{2772887391103753380538257485913369427532124859367387163310579646590550413760}
+\vertexpair{53}{-9256448079572305640186107859689217682578238877125444733463937469278032261524}{2560841871469376483328223684190644141818820826996304035250104952953835860438}
+\vertexpair{54}{-9369478448043908546484692500703579518533224386582326114311698922298097845525}{2342987799755465998223735019097888795441458350489387044512088388535330207278}
+\vertexpair{55}{-9477128367323188658924342008227490625982769528410794659339418425379650082835}{2122425437512220940966807994136761862606517271755394635734377434760993467934}
+\vskip 5pt
+\vertexpair{56}{-9579332993124061889414117303674027924082928032986978137235504926587774133517}{1899287643259298706838217690957230227043277650128691444668738071307097600694}
+\vertexpair{57}{-9676030761201622904347246815332658763616052644997694399123778039999942558162}{1673708826860297715034191409423923255016252878092629011988620312225510033821}
+\vertexpair{58}{-9755871915301781792182823657182860194068834576007245315267550545834512846790}{1441627696927011974702423006445685396141204981664990382635415753068607230711}
+\vertexpair{59}{-9829993466693503769582553720226208935366732262120398218604585835094637217498}{1207657065482720884495471257289906264976059628417968909618527638803021602407}
+\vskip 5pt
+\vertexpair{60}{-9898350767325813787090129940277333573263894801233984727578077551912729705579}{971937867687081071382270614468568743762098535863378299315601810793955624494}
+\vertexpair{61}{-9960902641316855046266037623392351024849916548010962688784384534374930120798}{734612091970736107607957451528638659098068999721559516006726249354116726889}
+\vertexpair{62}{-9987954562051723927147277873983266631184509831905680619528864189898420848086}{490676743274180142558468998113308365062625480088966444528864029896334624488}
+\vertexpair{63}{-9996988186962042201157546920257422578044811321551918622429797588831075647014}{245412285229122880321808942442927949938068646381636861542142796109958683667}
+\vskip 5pt
+\vertexpair{64}{-9999999999999999999999999999999999999999999999999999999999999999999999999996}{0}
+\endgroup
+\end{document}

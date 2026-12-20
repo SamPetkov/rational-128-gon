@@ -1,0 +1,27 @@
+Lean (version 4.31.0, x86_64-unknown-linux-gnu, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)
+BEGIN-Witness
+f9ca8b5e7e1764f509b53361d0dc10887cd66c4cc4f19b59289203007519ddad  Witness.lean
+ELAB-Witness
+replaying Witness
+PASS-Witness
+BEGIN-Sine
+32a54e826e9a0d29044a9215298123c5d9bb823b587a9f365bb5d0f8df4f0e08  Sine.lean
+ELAB-Sine
+replaying Sine
+PASS-Sine
+BEGIN-Gap
+82e6029811964fb6831e69fb8ada829c8298d087080c9f2668442e7ed05ad558  Gap.lean
+ELAB-Gap
+replaying Gap
+PASS-Gap
+BEGIN-Plane
+8532254b88d5ff13083dcd5ef80784a888eeeebeac9fa47e67c9e4d62d2c51dd  Plane.lean
+ELAB-Plane
+replaying Plane
+PASS-Plane
+'SmallPolygon.certified_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallPolygon.exists_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallPolygon.upper_sine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallPolygon.witness_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallPolygon.geometry' depends on axioms: [propext, Quot.sound]
+'SmallPolygon.length_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
